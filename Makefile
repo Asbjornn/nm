@@ -3,15 +3,15 @@ FLAGS = -g -Wall -Wextra -Werror
 
 NAME = ft_nm
 
-SRCS = src/test.c
+SRCS = src/main.c
 
 OBJ    = ${SRCS:.c=.o}
 
 all: ${NAME}
 
-${NAME}: ${OBJ}
-	mkdir src/object
-	${CC} ${FLAGS} ${OBJ} -o ${NAME}
+${NAME}: ${SRCS}
+	mkdir -p src/object
+	${CC} ${FLAGS} ${SRCS} -o ${NAME}
 
 clean:
 	rm -rf src/object

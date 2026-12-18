@@ -56,6 +56,7 @@ int	main(int argc, char **argv) {
 
 	unsigned char *bytes = ptr;
 
+	// print les magic number du header
 	for (int i = 0; i < 16; i++)
 		printf("%02x ", bytes[i]);
 	printf("\n");
@@ -78,5 +79,32 @@ int	main(int argc, char **argv) {
 	printf("e_shoff = %lu\n", (unsigned long)header->e_shoff);
 	printf("e_shnum = %u\n", header->e_shnum);
 
-	return (clean_end(0, fd, &ptr, st.st_size));
+	if (header->e_shentsize != sizeof(Elf64_Shdr))
+	{
+		fprintf(stderr, "not a 64bit file\n");
+		return clean_end(1, fd, ptr, st.st_size);
+	}
+
+	long int end_file = header->e_shoff + header->e_shnum * sizeof(Elf64_Shdr);
+	printf("end_file = %ld\nsize = %ld\n", end_file, st.st_size);
+	if (end_file > st.st_size)
+	{
+		fprintf(stderr, "fichier corrompu\n");
+		return clean_end(1, fd, ptr, st.st_size);
+	}
+
+	// cast en shdr pour lire les sections
+	Elf64_Shdr *shdr = (Elf64_Shdr *)(bytes + header->e_shoff);
+
+	for (int i = 0; i < header->e_shnum; i++)
+	{
+		printf("section [%d], type: %u\n", i, shdr[i].sh_type);
+		if (shdr[i].sh_type == SHT_SYMTAB)
+		{
+			printf("section [%d] est le .symtab\n", i);
+		}
+
+	}
+
+	return (clean_end(0, fd, ptr, st.st_size));
 }
