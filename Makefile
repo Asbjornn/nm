@@ -1,22 +1,29 @@
 CC = cc
-FLAGS = -g -Wall -Wextra -Wextra
+FLAGS = -g -Wall -Wextra -Werror
 
 NAME = ft_nm
 
-FILES = main.c
+SRCS = src/test.c
 
+OBJ    = ${SRCS:.c=.o}
 
 all: ${NAME}
 
-${NAME}:
-	${CC} ${FLAGS} ${FILES} -o ${NAME}
+${NAME}: ${OBJ}
+	mkdir src/object
+	${CC} ${FLAGS} ${OBJ} -o ${NAME}
 
 clean:
+	rm -rf src/object
 
 
-fclean:
+fclean: clean
 	@rm -rf ${NAME}
 
 re:	fclean all
 
-.PHONY: all clean fclean re
+container:
+	docker build -t ftnm .
+	docker run -it --rm -v "$$PWD":/work ftnm bash
+
+.PHONY: all clean fclean re container

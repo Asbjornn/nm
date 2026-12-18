@@ -49,3 +49,60 @@ Fonction qui offre un variete d'options pour explorer differents aspects d'un fi
 - *-h*: Affiche le header ELF.
 - *-S*: Affiche les sections du fichier.
 - *-s*: Affiche les tables de symboles
+
+
+## Fonctions:
+
+### fstat
+``` bash
+int fstat(int fd, struct stat *)
+```
+Rempli une structure stat avec ses métadonnées.
+on utilise:
+-  *st.st_size*: taille en octet
+- *st.st_mode*: type du fichier (régulier, dossier ...)
+``` bash
+S_ISREG(st.st_mode); # pour refuser les dossiers
+```
+
+### mmap
+```bash
+mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATIVE, fd, 0);
+# NULL          -> le system choisi l'adresse
+# st.st_size    -> combien d'octer pour projeter
+# PROT_READ     -> lecture seule
+# MAP_PRIVATIVE -> modification privée (le fichier n'est jamais modifié)
+# fd            -> quel fichier
+# 0             -> a partir de l'octet 0
+```
+mmap met le fichier en mémoire
+il fait apparaitre le contenu du fichier dans la mémoire de mon programme. On obtient un pointeur qui nous permet de lire comme un tableau les données.
+
+
+### Les structures de <elf.h>
+
+| Structure | Représente | Préfixe des champs |
+|---|---|---|
+| `Elf64_Ehdr` | En-tête du fichier (début, 64 octets) | `e_` |
+| `Elf64_Shdr` | Une entrée de la table des sections | `sh_` |
+| `Elf64_Sym` | Un symbole | `st_` |
+
+(Même chose en 32 bits avec `Elf32_...`.)
+
+### Les champs de l'en-tête utiles pour nm
+
+| Champ | Signification | Ligne de `readelf -h` |
+|---|---|---|
+| `e_ident[EI_CLASS]` | 1 = 32 bits, 2 = 64 bits | Class |
+| `e_shoff` | Octet où commence la table des sections | Start of section headers |
+| `e_shnum` | Nombre de sections | Number of section headers |
+| `e_shentsize` | Taille d'une entrée de la table | Size of section headers |
+
+### Suivre les offsets
+
+Le header ne contient pas les symboles, seulement des adresses (offsets,
+en octets depuis le début du fichier) vers la suite :
+
+```
+Header ── e_shoff ──► table des sections ── sh_offset ──► contenu d'une section
+```
